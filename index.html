@@ -1,0 +1,265 @@
+<!-- Define o tipo de documento como HTML5 -->
+<!DOCTYPE html> <!-- Define o tipo de documento como HTML5 -->
+<html lang="pt-br"> <!-- O elemento raiz da página, com o idioma definido para português do Brasil -->
+<head> <!-- Contém metadados sobre o documento, links para estilos e scripts -->
+    <meta charset="UTF-8"> <!-- Define a codificação de caracteres para UTF-8, que suporta a maioria dos caracteres e símbolos -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Garante que a página seja responsiva e se ajuste à largura da tela do dispositivo -->
+    <title>Ranked Lobby</title> <!-- O título que aparece na aba do navegador -->
+    <link rel="stylesheet" href="tabela.css"> <!-- Link para a folha de estilos principal -->
+    <link rel="stylesheet" href="pódio.css"> <!-- Link para a folha de estilos específica do pódio -->
+    <link href="https://fonts.googleapis.com/css2?family=Aoboshi+One&display=swap" rel="stylesheet"> <!-- Importa a fonte "Aoboshi One" do Google Fonts -->
+</head> <!-- Fim da seção de metadados -->
+<body>
+
+    <!-- Cabeçalho da página com o título e o botão de alternar tema -->
+    <div class="header-container">
+        <h1>Ranked Lobby</h1>
+        <button id="theme-toggle-btn" title="Alternar tema">🌙</button>
+    </div>
+
+    <!-- Contêiner do Pódio (Hall da Fama) que exibe os 3 melhores jogadores -->
+    <div class="podium-container" id="hall-of-fame-btn" title="Ver Hall da Fama Detalhado">
+        <!-- Posição do primeiro lugar -->
+        <div id="first-place" class="podium-spot">
+            <div class="podium-rank">1</div>
+             <div class="podium-player-info">
+                <img src="" alt="" class="podium-flag">
+                <span class="podium-name"></span>
+                <span class="podium-rating"></span>
+            </div>
+        </div>
+        <!-- Posição do segundo lugar -->
+        <div id="second-place" class="podium-spot">
+            <div class="podium-rank">2</div>
+            <div class="podium-player-info">
+                <img src="" alt="" class="podium-flag">
+                <span class="podium-name"></span>
+                <span class="podium-rating"></span>
+            </div>
+        </div>
+        <!-- Posição do terceiro lugar -->
+        <div id="third-place" class="podium-spot">
+            <div class="podium-rank">3</div>
+             <div class="podium-player-info">
+                <img src="" alt="" class="podium-flag">
+                <span class="podium-name"></span>
+                <span class="podium-rating"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contêiner para o campo de busca de jogadores -->
+    <div class="search-container">
+        <input type="text" id="search-input" placeholder="Buscar jogador...">
+    </div>
+
+    <!-- Contêiner principal da tabela de ranking de jogadores -->
+    <div class="table-container">
+        <!-- Tabela que exibe os dados dos jogadores -->
+        <table class="constructors-table">
+            <thead>
+                <!-- Cabeçalho da tabela -->
+                <tr>
+                    <th>Ranking</th>
+                    <th>Name</th>
+                    <th>Clan</th>
+                    <th>Rating</th>
+                    <th>Tier</th>
+                    <th>Match Played</th>
+                    <th>Win</th>
+                    <th>Lose</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- O corpo da tabela agora está vazio.
+                     Ele será preenchido dinamicamente pelo JavaScript (tabela.js)
+                     usando os dados de 'dados.js' ou do localStorage. -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Seção para a tabela de Ranking de Clans -->
+    <div class="edit-section">
+        <h2>Ranking de Clans</h2>
+        <!-- Contêiner da tabela de clans -->
+        <div class="table-container">
+            <!-- Tabela que exibirá o ranking dos clans -->
+            <table class="constructors-table" id="clans-table">
+                <thead>
+                    <tr>
+                        <th>Ranking</th>
+                        <th>Clan</th>
+                        <th>Total Points</th>
+                        <th>Members</th>
+                    </tr>
+                </thead>
+                <!-- O corpo da tabela de clans será preenchido dinamicamente pelo JavaScript -->
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Seção do Bloco de Anotações para processar atualizações de rating -->
+    <div class="edit-section">
+        <h2>Bloco de Anotações</h2>
+        <!-- Formulário para inserir e processar as anotações -->
+        <form id="notepad-form">
+            <!-- Área de texto para digitar as atualizações -->
+            <textarea id="notepad-input" placeholder="Exemplos:&#10;Name (Clan) [br] +10&#10;Name [hk] -12&#10;Name (Clan) +15"></textarea>
+            <!-- Botão para enviar o formulário e processar os dados -->
+            <button type="submit">Processar Anotações</button>
+        </form>
+    </div>
+
+    <!-- Seção para configurar os Tiers (níveis de habilidade) -->
+    <div class="edit-section">
+        <h2>Configurações de Tiers</h2>
+        <form id="tier-settings-form">
+            <!-- Contêiner onde os campos de configuração de tier serão adicionados pelo JS -->
+            <div id="tier-settings-container"></div>
+            <div class="tier-form-buttons">
+                <button type="button" id="add-tier-btn" class="btn btn-add">Adicionar Novo Tier</button>
+                <button type="submit" class="btn">Salvar Configurações de Tiers</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Seção para exibir o histórico das últimas partidas processadas -->
+    <div class="edit-section">
+        <div class="section-header">
+            <h2>Last Matches</h2>
+            <button id="clear-history-btn" class="btn btn-danger">Limpar Histórico</button>
+        </div>
+        <div id="match-history-container">
+            <!-- O histórico de partidas será inserido aqui pelo JavaScript -->
+        </div>
+    </div>
+
+    <!-- Importa a biblioteca Chart.js para criar gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Importa o arquivo com os dados iniciais dos jogadores -->
+    <script src="dados.js"></script>
+    <!-- Importa o arquivo JavaScript principal da aplicação. O atributo 'defer' faz com que ele seja executado após o HTML ser totalmente carregado -->
+    <script src="tabela.js"></script>
+
+    <!-- Modal (janela pop-up) para exibir o perfil detalhado de um jogador. Fica oculto por padrão. -->
+    <div id="profile-modal" class="modal-overlay">
+        <div class="modal-content">
+            <!-- Botão para fechar o modal -->
+            <button id="modal-close-btn" class="modal-close-btn">&times;</button>
+            <!-- Cabeçalho do perfil com bandeira, nome e clan -->
+            <div class="profile-header">
+                <img id="profile-flag" src="" alt="Bandeira do jogador">
+                <div class="profile-name-clan">
+                    <h2 id="profile-name">Nome do Jogador</h2>
+                    <span id="profile-clan"></span>
+                </div>
+            </div>
+            <!-- Seção de estatísticas do jogador -->
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Rating</span>
+                    <span id="profile-rating" class="stat-value"></span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Tier</span>
+                    <span id="profile-tier" class="stat-value"></span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Win Rate</span>
+                    <span id="profile-winrate" class="stat-value"></span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Posição Atual</span>
+                    <span id="profile-current-rank" class="stat-value"></span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Melhor Posição</span>
+                    <span id="profile-best-rank" class="stat-value"></span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Maior Pontuação</span>
+                    <span id="profile-max-score" class="stat-value"></span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Menor Pontuação</span>
+                    <span id="profile-min-score" class="stat-value"></span>
+                </div>
+            </div>
+            <!-- Seção para o histórico de partidas do jogador -->
+            <div class="profile-match-history">
+                <h3>Histórico de Partidas</h3>
+                <div id="profile-match-history-container">
+                    <!-- Histórico de partidas do jogador será inserido aqui -->
+                </div>
+            </div>
+            <!-- Seção para exibir o rival direto do jogador -->
+            <div class="rival-section">
+                <h3>Rival Direto</h3>
+                <div id="rival-card-container">
+                    <!-- O card do rival será inserido aqui -->
+                </div>
+            </div>
+            <!-- Seção para o gráfico da trajetória de rating -->
+            <div class="profile-chart-section">
+                <h3>Trajetória de Rating</h3>
+                <!-- O elemento 'canvas' é usado pelo Chart.js para desenhar o gráfico -->
+                <canvas id="player-rating-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para exibir o perfil detalhado de um clan. Fica oculto por padrão. -->
+    <div id="clan-profile-modal" class="modal-overlay">
+        <div class="modal-content">
+            <!-- Botão para fechar o modal do clan -->
+            <button id="clan-modal-close-btn" class="modal-close-btn">&times;</button>
+            <!-- Cabeçalho do perfil do clan -->
+            <div class="profile-header">
+                <h2 id="clan-profile-name">Nome do Clan</h2>
+            </div>
+            <div class="profile-stats" id="clan-profile-stats">
+                <!-- Stats do clan serão inseridas aqui pelo JS -->
+            </div>
+            <div class="clan-members-list">
+                <!-- Lista de membros do clan -->
+                <h3>Membros</h3>
+                <div id="clan-members-container">
+                    <!-- Lista de membros será inserida aqui pelo JS -->
+                </div>
+            </div>
+            <div class="rival-section">
+                <h3>Rival Direto</h3>
+                <div id="clan-rival-card-container">
+                    <!-- O card do clan rival será inserido aqui -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para exibir o Hall da Fama detalhado. Fica oculto por padrão. -->
+    <div id="hall-of-fame-modal" class="modal-overlay">
+        <div class="modal-content">
+            <!-- Botão para fechar o modal do Hall da Fama -->
+            <button id="hall-of-fame-modal-close-btn" class="modal-close-btn">&times;</button>
+            <h2>Hall da Fama</h2>
+            <!-- Seções para diferentes categorias do Hall da Fama -->
+            <div class="hall-of-fame-sections">
+                <div class="hall-section">
+                    <h3>Top Rating</h3>
+                    <div id="top-rating-list" class="hall-list"></div>
+                </div>
+                <div class="hall-section">
+                    <h3>Top Pontuação (Partida Única)</h3>
+                    <div id="top-single-score-list" class="hall-list"></div>
+                </div>
+                <div class="hall-section">
+                    <h3>Top Win Rate (%)</h3>
+                    <div id="top-win-rate-list" class="hall-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,953 @@
+/* Definição de variáveis de cor para os temas. Facilita a troca de paletas. */
+:root { /* O seletor :root se refere ao elemento raiz do documento (o <html>). É o lugar ideal para declarar variáveis CSS globais. */
+    /* Tema Escuro (Padrão) */
+    --bg-color: #181818; /* Cor de fundo principal */
+    --text-color: #ffffff; /* Cor do texto principal */
+    --text-color-inverted: #ffffff; /* Cor do texto para fundos coloridos (ex: botões) */
+    --header-text-color: #ffffff; /* Cor específica para cabeçalhos */
+    --primary-red: #E10600; /* Vermelho principal, inspirado na F1 */
+    --table-bg: #242424; /* Cor de fundo das tabelas e seções */
+    --table-row-hover-bg: #141414; /* Cor da linha da tabela ao passar o mouse */
+    --input-bg: #181818; /* Cor de fundo para campos de input */
+    --input-border: #444; /* Cor da borda para campos de input */
+    --shadow-color: rgba(0, 0, 0, 0.2); /* Cor para sombras */
+    --button-remove-bg: #8B0000; /* Cor do botão de remover */
+    --button-remove-hover-bg: #B22222; /* Cor do botão de remover ao passar o mouse */
+}
+
+/* Sobrescreve as variáveis de cor quando o elemento <body> tem a classe 'light-mode', ativando o tema claro. */
+body.light-mode {
+    /* Tema Claro */
+    --bg-color: #f4f4f9;
+    --text-color: #333333;
+    --text-color-inverted: #000000;
+    --header-text-color: #000000;
+    --table-bg: #ffffff;
+    --table-row-hover-bg: #f0f0f0;
+    --input-bg: #ffffff;
+    --input-border: #cccccc;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --button-remove-bg: #c0392b;
+    --button-remove-hover-bg: #e74c3c;
+}
+
+/* Estilos globais para o corpo da página */
+body {
+    font-family: "Aoboshi One", serif; /* Define a fonte principal */
+    background-color: var(--bg-color); /* Aplica a cor de fundo do tema */
+    color: var(--text-color); /* Aplica a cor do texto do tema */
+    margin: 0; /* Remove margens padrão */
+    padding: 20px; /* Adiciona um espaçamento interno */
+    display: flex; /* Usa flexbox para o layout */
+    flex-direction: column; /* Empilha os elementos verticalmente */
+    align-items: center; /* Centraliza os elementos horizontalmente */
+}
+
+/* Container para o título e o botão de tema */
+.header-container { /* Estiliza o contêiner que agrupa o título principal e o botão de tema. */
+    display: flex;
+    justify-content: center; /* Centraliza o título */
+    align-items: center;
+    gap: 20px;
+    width: 90%;
+    max-width: 1200px;
+    position: relative; /* Necessário para posicionar o botão de tema absolutamente dentro dele */
+}
+
+/* Botão de alternar tema (sol/lua) */
+#theme-toggle-btn { /* Estiliza o botão que alterna entre os temas claro e escuro. */
+    position: absolute; /* Posiciona em relação ao .header-container */
+    right: 0; /* Alinha à direita */
+    font-size: 1.5rem; /* Tamanho do ícone */
+    background: none; /* Sem fundo */
+    border: none; /* Sem borda */
+    color: var(--text-color); /* Cor do tema */
+    cursor: pointer; /* Cursor de mãozinha */
+}
+
+/* Título principal da página */
+h1 { /* Estilo para o título principal "Ranking de Jogadores". */
+    color: var(--header-text-color);
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Container para o campo de busca */
+.search-container { /* Contêiner que envolve o campo de busca, usado para alinhá-lo à direita. */
+    width: 90%;
+    max-width: 1200px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: flex-end; /* Alinha o conteúdo (o input) à direita */
+}
+
+/* Campo de input para busca */
+#search-input { /* Estiliza o campo de texto onde o usuário digita para buscar jogadores. */
+    padding: 10px 15px;
+    width: 300px;
+    border-radius: 5px;
+    border: 1px solid var(--input-border);
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    font-size: 1em;
+}
+
+/* Container que envolve a tabela principal para permitir rolagem */
+.table-container { /* Define uma área com altura máxima para a tabela. Se a tabela for maior, uma barra de rolagem aparece. */
+    width: 90%;
+    max-width: 1200px;
+    max-height: 650px; /* Define uma altura máxima para a tabela */
+    overflow-y: auto; /* Adiciona barra de rolagem vertical se o conteúdo ultrapassar a altura máxima */
+    overflow-x: auto; /* Adiciona barra de rolagem horizontal se a tabela for mais larga que o container */
+}
+
+/* Estilos da tabela principal de jogadores */
+.constructors-table { /* Estilos principais para a tabela de jogadores. */
+    width: 100%; /* Ocupa toda a largura do seu container */
+    border-collapse: separate; /* Permite usar 'border-spacing' */
+    border-spacing: 0 10px; /* Cria um espaçamento vertical de 10px entre as linhas (<tr>) */
+    margin: 20px 0;
+    font-size: 0.9em;
+    min-width: 1300px; /* Largura mínima para evitar que as colunas se espremam demais */
+}
+
+/* Estilo para a linha do cabeçalho da tabela (thead) */
+.constructors-table thead tr { /* Estiliza a linha do cabeçalho (Rank, Jogador, etc.). */
+    background-color: var(--primary-red); /* Fundo vermelho */
+    color: var(--text-color-inverted); /* Cor de texto que contrasta com o vermelho */
+    text-align: left;
+    font-weight: bold;
+}
+
+/* Estilo para todas as células da tabela (cabeçalho e corpo) */
+.constructors-table th, /* Células do cabeçalho */
+.constructors-table td { /* Células do corpo da tabela */
+    padding: 15px 20px; /* Espaçamento interno */
+    background-color: var(--table-bg); /* Cor de fundo da célula */
+    transition: transform 0.2s ease; /* Transição suave APENAS para o transform */
+}
+
+/* Estilos para o indicador de mudança de ranking (setas para cima/baixo) - Não implementado no HTML/JS atual. */
+.rank-indicator {
+    display: inline-block;
+    margin-left: 8px;
+    font-weight: bold;
+    min-width: 20px; /* Garante que o layout não quebre se o indicador não estiver visível */
+    transition: opacity 0.5s ease-out;
+}
+
+/* Cor para quando o ranking sobe */
+.rank-up { /* Verde para indicar que o jogador subiu no ranking. */
+    color: #28a745; /* Verde */
+}
+
+/* Cor para quando o ranking desce */
+.rank-down { /* Vermelho para indicar que o jogador desceu no ranking. */
+    color: var(--primary-red); /* Vermelho */
+}
+
+/* Estilo para quando o ranking não muda */
+.rank-neutral { /* Cor padrão para quando não há mudança no ranking. */
+    color: var(--text-color);
+    opacity: 0.6;
+}
+
+/* Estilos para a célula que conteria os últimos resultados (não usado atualmente no HTML/JS). */
+.last-results-cell {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    height: 20px;
+}
+
+/* Estilo para as barrinhas de resultado (não usado atualmente no HTML/JS). */
+.result-bar {
+    width: 8px;
+    height: 100%;
+    border-radius: 2px;
+}
+
+/* Cor para resultado positivo */
+.result-bar.positive { /* Verde para resultado positivo. */
+    background-color: #28a745; /* Verde */
+}
+/* Cor para resultado negativo */
+.result-bar.negative { /* Vermelho para resultado negativo. */
+    background-color: var(--primary-red); /* Vermelho */
+}
+
+/* Arredonda os cantos da primeira e última célula de cada linha para criar o efeito de linhas separadas */
+.constructors-table th:first-child, /* Seleciona a primeira célula do cabeçalho */
+.constructors-table td:first-child { /* Seleciona a primeira célula de cada linha do corpo */
+    border-radius: 8px 0 0 8px; /* Canto superior esquerdo e inferior esquerdo */
+}
+.constructors-table th:last-child, /* Seleciona a última célula do cabeçalho */
+.constructors-table td:last-child { /* Seleciona a última célula de cada linha do corpo */
+    border-radius: 0 8px 8px 0; /* Canto superior direito e inferior direito */
+}
+
+/* Transição para a linha inteira da tabela */
+.constructors-table tbody tr { /* Aplica uma transição suave para a linha inteira. */
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+/* Efeito de hover na linha da tabela */
+.constructors-table tbody tr:hover { /* Quando o mouse passa sobre uma linha da tabela... */
+    cursor: pointer; /* Indica que a linha é clicável */
+}
+
+/* Efeito de hover nas células da tabela */
+.constructors-table tbody tr:hover td {
+    transform: scale(1.01); /* Aumenta levemente o tamanho da célula */
+    background-color: var(--table-row-hover-bg); /* Muda a cor de fundo da célula */
+    transition: transform 0.3s ease-in-out, background-color 0.2s ease; /* Aplica transições no hover */
+}
+
+/* Classe aplicada via JavaScript durante a animação de ordenação (FLIP) para uma transição suave. */
+.moving {
+    transition: transform 0.6s cubic-bezier(0.55, 0, 0.1, 1);
+}
+
+/* Animação de fade-in para novas linhas (não usada atualmente no JS) */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px); /* Começa um pouco abaixo */
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Estilos para a célula do jogador (bandeira + nome) */
+.team-cell { /* Contêiner flex para alinhar a bandeira e o nome do jogador na mesma linha. */
+    display: flex;
+    align-items: center; /* Alinha a bandeira e o nome verticalmente */
+}
+
+/* Estilo para a imagem da bandeira dentro da célula */
+.team-cell img { /* Estiliza a imagem da bandeira do país do jogador. */
+    margin-right: 10px; /* Espaço entre a bandeira e o nome */
+    height: 15px; /* Altura fixa para a bandeira */
+}
+
+/* Estilos para os "badges" de Tier */
+.tier-badge { /* Estilo base para as "etiquetas" coloridas que mostram o tier do jogador. */
+    display: inline-block;
+    padding: 5px 15px; /* Espaçamento interno que cria o tamanho do badge. */
+    border-radius: 12px; /* Deixa o badge mais arredondado */
+    font-weight: bold;
+    font-size: 0.9em;
+    text-align: center;
+    min-width: 30px;
+    color: var(--text-color-inverted); /* Cor de texto que funciona em fundos coloridos */
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.4); /* Sombra no texto para melhor legibilidade */
+}
+
+/* Cores de fundo específicas para cada tier. Estas são as padrões, mas são sobrescritas pelo CSS gerado via JS. */
+.tier-s-plus { background-color: #FFD700; color: var(--text-color-inverted); }
+.tier-gold { background-color: #d78f00; color: var(--text-color-inverted); }
+.tier-silver { background-color: #606060; color: var(--text-color-inverted); }
+.tier-bronze { background-color: #8b702c; color: var(--text-color-inverted); }
+.tier-none { background-color: #fffeaf; color: var(--text-color-inverted); }
+.tier-d { background-color: #A9A9A9; color: var(--text-color-inverted); }
+
+/* Estilo para links dentro da célula do time, para remover decoração padrão */
+.team-link { /* Caso houvesse um link na célula do jogador, este estilo removeria o sublinhado. */
+    text-decoration: none;
+    color: inherit; /* Herda a cor do texto do elemento pai */
+}
+
+/* Media query para telas menores (ex: tablets) */
+@media (max-width: 768px) { /* Aplica estes estilos apenas quando a largura da tela for 768 pixels ou menos. */
+    .constructors-table {
+        font-size: 0.8em; /* Diminui o tamanho da fonte na tabela */
+    }
+}
+
+/* Estilos para a seção de edição (bloco de notas e outras ferramentas). */
+.edit-section {
+    width: 90%;
+    max-width: 1200px;
+    margin-top: 40px;
+    padding: 20px;
+    background-color: var(--table-bg);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Cabeçalho dentro de uma seção (ex: "Histórico de Partidas") */
+.section-header { /* Contêiner flex para alinhar o título da seção e botões (como "Limpar Histórico"). */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 800px;
+    margin-bottom: 15px;
+}
+
+/* Estilo para botões de perigo/exclusão */
+.btn-danger { /* Estilo específico para botões que executam ações destrutivas. */
+    background-color: var(--button-remove-bg);
+    padding: 6px 12px;
+    font-size: 0.9em;
+}
+
+/* Título h2 dentro da seção de edição */
+.edit-section h2 { /* Estiliza os títulos das seções, como "Bloco de Notas". */
+    margin-top: 0;
+    color: var(--header-text-color);
+}
+
+/* Formulário do bloco de notas */
+#notepad-form { /* Estiliza o formulário que contém a área de texto e o botão de atualizar. */
+    display: flex;
+    flex-direction: column;
+    width: 80%;
+    max-width: 600px;
+    gap: 10px;
+    align-items: center;
+}
+
+/* Área de texto para inserir os resultados das partidas */
+#notepad-input { /* Estiliza a caixa de texto (textarea) para inserir os resultados das partidas. */
+    width: 100%;
+    height: 150px;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--input-border);
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    font-size: 1em;
+    font-family: 'Consolas', 'Courier New', monospace; /* Fonte monoespaçada para facilitar a visualização */
+    resize: vertical; /* Permite redimensionamento vertical */
+}
+
+/* Botão de submeter do formulário do bloco de notas */
+#notepad-form button { /* Estiliza o botão "Atualizar Tabela". */
+    padding: 12px 20px; 
+    width: 100%;
+    background-color: var(--primary-red);
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 5px;
+    font-size: 1.1em;
+}
+
+/* Estilo para o botão de remover jogador da tabela */
+.remove-btn { /* Estiliza o botão "Remover" em cada linha da tabela de jogadores. */
+    background-color: var(--button-remove-bg);
+    color: var(--text-color-inverted);
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+/* Efeito de hover para o botão de remover */
+.remove-btn:hover { /* Muda a cor do botão "Remover" ao passar o mouse. */
+    background-color: var(--button-remove-hover-bg);
+}
+
+/* Estilos genéricos para botões com a classe .btn */
+.btn { /* Uma classe de utilidade para criar botões com um estilo base consistente. */
+    transition: all 0.3s ease-in-out;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px var(--shadow-color);
+    border: none;
+    color: var(--text-color-inverted);
+    padding: 8px 16px;
+    background-color: var(--primary-red);
+    cursor: pointer;
+}
+
+/* Efeito geral de hover para botões com a classe .btn */
+.btn:hover { /* Efeito de "elevação" para botões genéricos ao passar o mouse. */
+    transform: translateY(-2px); /* Eleva o botão levemente */
+}
+
+/* Container para os botões do formulário de configurações de tiers */
+.tier-form-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    width: 100%;
+}
+
+/* Estilo específico para o botão de adicionar (ex: Adicionar Tier) */
+.btn-add { /* Um estilo específico para botões de "adicionar", usando a cor verde. */
+    background-color: #28a745; /* Verde */
+}
+
+/* Container para a lista de configurações de tiers */
+#tier-settings-container { /* Contêiner que agrupa todas as linhas de configuração de tier. */
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: 800px;
+    margin-bottom: 20px;
+}
+
+/* Estilo para cada linha de configuração de tier */
+.tier-setting { /* Estiliza uma única linha no formulário de edição de tiers (nome, rating, cor, botão). */
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto; /* Layout em grid para alinhar os inputs e o botão */
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    background-color: var(--input-bg);
+    border-radius: 8px;
+    border: 1px solid var(--input-border);
+}
+
+/* Estilo para o item de tier que está sendo arrastado (drag-and-drop) */
+.tier-setting.dragging { /* Classe aplicada via JS ao item que está sendo arrastado, para dar feedback visual. */
+    opacity: 0.5;
+    background: #555;
+}
+
+/* Estilo para indicar onde o item arrastado pode ser solto */
+.tier-setting.drag-over { /* Classe aplicada via JS ao item sobre o qual outro está sendo arrastado, indicando um alvo de "soltar". */
+    border-top: 2px solid var(--primary-red);
+    transform: scale(1.02);
+}
+
+/* Botão de remover um tier específico ('x') */
+.remove-tier-btn {
+    background-color: transparent;
+    border: none;
+    color: var(--primary-red);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0 10px;
+    line-height: 1;
+    font-weight: bold;
+}
+
+/* Inputs dentro da configuração de tiers */
+.tier-setting input { /* Estilo base para os campos de texto e número no formulário de tiers. */
+    padding: 8px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--input-border);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-size: 0.95em;
+}
+
+/* Ajuste específico para o input de cor */
+.tier-setting input[type="color"] { /* Estilo específico para o seletor de cores, ajustando seu tamanho. */
+    padding: 4px;
+    height: 40px;
+}
+
+/* Container da seção de Histórico de Partidas na página principal. */
+#match-history-container {
+    width: 100%;
+    max-width: 800px;
+    max-height: 300px; /* Altura máxima antes de mostrar a barra de rolagem */
+    overflow-y: auto;
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Cada item individual no histórico de partidas */
+.match-history-item { /* Estiliza o contêiner de uma única partida no histórico. */
+    position: relative; /* Necessário para posicionar a data e o botão de deletar */
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap; /* Permite que os itens quebrem a linha em telas menores */
+    padding: 25px 12px 8px 12px; /* Padding superior maior para dar espaço para a data/botão */
+    background-color: var(--bg-color);
+    border-radius: 5px;
+    font-size: 0.9em;
+    gap: 10px;
+}
+
+/* Data da partida no histórico */
+.match-history-date { /* Estiliza a data e hora exibidas no canto de cada item do histórico. */
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    font-size: 0.8em;
+    color: var(--text-color);
+    opacity: 0.6;
+}
+
+/* Botão para deletar uma partida do histórico */
+.delete-match-btn { /* Estiliza o botão 'x' para deletar uma partida específica. */
+    position: absolute;
+    top: 4px;
+    left: 10px;
+    background: none;
+    border: none;
+    color: var(--text-color);
+    opacity: 0.5;
+    font-size: 1.6rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    transition: all 0.2s ease;
+}
+.delete-match-btn:hover { /* Efeito de hover para o botão de deletar. */
+    opacity: 1;
+    color: var(--primary-red);
+}
+
+/* Container para cada jogador dentro de um item de histórico */
+.match-history-player { /* Estiliza a linha de um jogador dentro de uma partida no histórico. */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--input-bg);
+    padding: 5px 10px;
+    border-radius: 5px;
+    flex-grow: 1; /* Faz com que os itens cresçam para preencher o espaço disponível */
+    min-width: 150px; /* Largura mínima para cada jogador */
+}
+
+/* Posição do jogador na partida (1º, 2º, etc.) */
+.match-history-position { /* Estiliza o número da posição (1º, 2º) do jogador na partida. */
+    font-weight: bold;
+    font-size: 0.9em;
+    color: var(--text-color);
+    opacity: 0.7;
+    min-width: 20px; /* Garante alinhamento */
+}
+
+/* Bandeira do jogador no histórico */
+.match-history-flag { /* Estiliza a pequena bandeira do jogador no histórico. */
+    height: 15px;
+    border-radius: 2px;
+}
+
+/* Espaço reservado para quando um jogador não tem bandeira, para manter o alinhamento */
+.match-history-flag-placeholder { /* Um elemento vazio que ocupa o espaço da bandeira para jogadores que não a têm, mantendo o alinhamento. */
+    display: inline-block;
+    width: 20px;
+    height: 15px;
+}
+
+/* Nome do jogador no histórico */
+.match-history-item .player-name { /* Estiliza o nome do jogador no histórico. */
+    font-weight: bold;
+    flex-grow: 1; /* Faz o nome ocupar o espaço restante */
+}
+
+/* Mudança de rating (+10, -5, etc.) no histórico */
+.match-history-item .rating-change { /* Estiliza o texto que mostra a pontuação ganha/perdida. */
+    font-weight: bold;
+}
+
+/* Cores para a mudança de rating (pontuação) */
+.rating-change.positive { color: #28a745; } /* Verde para ganhos */
+.rating-change.negative { color: var(--primary-red); } /* Vermelho para perdas */
+
+/* Media query para telas muito pequenas (smartphones) */
+@media (max-width: 480px) {
+    /* Ajustes no pódio para layout vertical */
+    .podium-container {
+        height: auto;
+        flex-direction: column; /* Empilha os vencedores */
+        align-items: center;
+        gap: 15px;
+    }
+
+    .podium-spot {
+        width: 80%;
+        min-width: unset;
+    }
+
+    /* Garante a ordem visual correta (1º, 2º, 3º) no layout de coluna */
+    #first-place { order: 1; height: auto; }
+    #second-place { order: 2; height: auto; }
+    #third-place { order: 3; height: auto; }
+
+    .podium-rank {
+        font-size: 2em;
+    }
+}
+
+/* Container para as informações do jogador no pódio */
+.podium-player-info { /* Agrupa a bandeira, nome e rating no pódio para animação e alinhamento. */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Bandeira do jogador no pódio */
+.podium-flag { /* Estiliza a bandeira do jogador no pódio. */
+    height: 20px;
+    border-radius: 3px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+/* Nome do jogador no pódio */
+.podium-name {
+    font-weight: bold;
+    font-size: 1.1em;
+    white-space: nowrap; /* Impede a quebra de linha */
+    overflow: hidden; /* Esconde o texto que transborda */
+    text-overflow: ellipsis; /* Adiciona "..." ao final de nomes longos */
+    width: 100%;
+}
+
+/* Rating do jogador no pódio */
+.podium-rating { /* Estiliza o texto do rating no pódio. */
+    font-size: 0.9em;
+}
+
+/* Define a animação de keyframes para quando as informações do pódio são atualizadas. */
+@keyframes podiumUpdate {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Classe aplicada via JavaScript para acionar a animação de atualização do pódio. */
+.podium-update-animation {
+    animation: podiumUpdate 0.5s ease-out forwards;
+}
+
+/* Estilos para a sobreposição escura que cobre a tela quando um modal está aberto. */
+.modal-overlay {
+    position: fixed; /* Cobre a tela inteira */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7); /* Fundo escuro semitransparente */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000; /* Garante que o modal fique acima de todo o resto */
+    opacity: 0; /* Começa invisível */
+    visibility: hidden; /* Começa inacessível */
+    transition: opacity 0.3s ease, visibility 0.3s ease; /* Animação de fade-in */
+}
+
+/* Classe para tornar o modal visível */
+.modal-overlay.visible { /* Quando esta classe é adicionada (via JS), o modal se torna visível. */
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Conteúdo interno do modal */
+.modal-content { /* A caixa de conteúdo branca/cinza que aparece no centro da tela. */
+    background-color: var(--bg-color);
+    padding: 30px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 600px;
+    position: relative;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    transform: translateY(-20px); /* Começa um pouco acima para animação */
+    transition: transform 0.3s ease;
+    max-height: 90vh; /* Altura máxima de 90% da altura da tela */
+    overflow-y: auto; /* Adiciona rolagem vertical se o conteúdo for muito grande */
+}
+
+/* Animação de entrada do conteúdo do modal */
+.modal-overlay.visible .modal-content { /* Move o conteúdo do modal para sua posição final quando ele se torna visível. */
+    transform: translateY(0);
+}
+
+/* Botão de fechar (X) do modal */
+.modal-close-btn { /* Estiliza o botão 'X' no canto superior direito do modal. */
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: var(--text-color);
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+/* Cabeçalho do modal de perfil */
+.profile-header { /* A seção superior do modal de perfil, contendo bandeira, nome e clan. */
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid var(--input-border);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+/* Bandeira no modal de perfil */
+#profile-flag { /* Estiliza a bandeira do jogador no modal de perfil. */
+    height: 40px;
+    border-radius: 5px;
+}
+
+/* Nome do jogador no modal de perfil */
+#profile-name { /* Estiliza o nome principal no modal de perfil. */
+    margin: 0;
+    color: var(--header-text-color);
+}
+
+/* Container para o nome e clan no perfil */
+.profile-name-clan { /* Agrupa o nome e o clan para alinhamento vertical. */
+    display: flex;
+    flex-direction: column;
+}
+
+/* Nome do clan no modal de perfil */
+#profile-clan { /* Estiliza o nome do clan, que aparece abaixo do nome do jogador. */
+    font-size: 0.8em;
+    font-weight: normal;
+    opacity: 0.7;
+    margin-top: -5px;
+}
+
+/* Grid de estatísticas no modal de perfil (Rating, Winrate, etc.) */
+.profile-stats { /* Cria um grid responsivo para exibir as principais estatísticas do jogador. */
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); /* Layout responsivo */
+    gap: 20px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* Rótulo da estatística (ex: "Rating") */
+.stat-item .stat-label { /* O texto descritivo da estatística (ex: "Rating", "Winrate"). */
+    display: block;
+    font-size: 0.9em;
+    color: var(--text-color);
+    opacity: 0.8;
+    margin-bottom: 5px;
+}
+
+/* Valor da estatística (ex: "2400") */
+.stat-item .stat-value { /* O valor numérico da estatística. */
+    font-size: 1.4em;
+    font-weight: bold;
+}
+
+/* Título da seção de histórico de partidas no perfil */
+.profile-match-history h3 { /* O título "Histórico de Partidas" dentro do modal. */
+    margin-bottom: 10px;
+}
+
+/* Container do histórico de partidas no perfil */
+#profile-match-history-container { /* Contêiner com rolagem para o histórico de partidas do jogador no modal. */
+    max-height: 200px;
+    overflow-y: auto;
+    padding-right: 10px; /* Espaço para a barra de rolagem */
+}
+
+/* Reutiliza estilos do histórico principal, mas com pequenos ajustes para o modal */
+#profile-match-history-container .match-history-item { /* Ajusta o padding para a lista de histórico dentro do modal. */
+    padding: 10px;
+    font-size: 0.85em;
+}
+
+#profile-match-history-container .match-history-player { /* Ajusta o padding para cada jogador na lista de histórico do modal. */
+    padding: 5px 8px;
+}
+
+/* Seção do Rival no modal de perfil */
+.rival-section { /* A seção que contém o card do rival do jogador. */
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--input-border);
+}
+
+/* Card que exibe as informações do rival */
+.rival-card { /* O card que mostra as informações do rival mais próximo. */
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background-color: var(--input-bg);
+    padding: 15px 20px;
+    border-radius: 8px;
+    border-left: 5px solid var(--primary-red); /* Destaque vermelho na borda esquerda */
+    box-shadow: 0 2px 5px var(--shadow-color);
+}
+
+/* Bandeira do rival */
+.rival-card img { /* Estiliza a bandeira no card do rival. */
+    height: 35px;
+    border-radius: 4px;
+}
+
+/* Container para as informações do rival */
+.rival-info { /* Agrupa as informações textuais do rival. */
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Nome do rival */
+.rival-name { /* Estiliza o nome do rival. */
+    font-weight: bold;
+    font-size: 1.2em;
+    color: var(--header-text-color);
+}
+
+/* Detalhes do rival (posição, pontos) */
+.rival-details { /* Agrupa os detalhes secundários do rival (posição, pontos, etc.). */
+    display: flex;
+    gap: 20px;
+    font-size: 0.9em;
+    opacity: 0.8;
+    flex-wrap: wrap; /* Permite quebra de linha em telas menores */
+}
+
+/* Container para o tier do rival para garantir alinhamento */
+.rival-tier { /* Um contêiner para o badge de tier do rival, para melhor controle de layout. */
+    display: flex;
+    align-items: center;
+}
+
+/* Ajuste para a tabela de clans ter um efeito de hover e ser clicável */
+#clans-table tbody tr:hover { /* Efeito de hover para as linhas da tabela de clans, indicando que são clicáveis. */
+    transform: scale(1.01);
+    cursor: pointer;
+}
+
+/* Título da lista de membros no perfil do clan */
+.clan-members-list h3 { /* O título "Membros" no modal de perfil do clan. */
+    margin-bottom: 10px;
+    padding-top: 15px;
+    border-top: 1px solid var(--input-border);
+}
+
+/* Container da lista de membros no perfil do clan */
+#clan-members-container { /* Contêiner com rolagem para a lista de membros do clan. */
+    max-height: 250px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+/* Cada item na lista de membros do clan */
+.clan-member-item { /* Estiliza uma única linha na lista de membros do clan. */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: var(--input-bg);
+    border-radius: 5px;
+    margin-bottom: 8px;
+}
+
+/* Informações do membro (rank e nome) */
+.clan-member-info { /* Agrupa o rank e o nome do membro para alinhamento. */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Rank do membro na lista */
+.clan-member-rank {
+    font-size: 0.9em; /* Estiliza o ranking geral do membro. */
+    opacity: 0.7;
+    min-width: 25px;
+    text-align: center;
+    font-weight: bold;
+}
+
+/* Nome do membro na lista */
+.clan-member-name { /* Estiliza o nome do membro. */
+    font-weight: bold;
+}
+
+/* Estilos para as seções dentro do Modal Hall da Fama */
+.hall-of-fame-sections { /* Cria um layout de grid para as diferentes categorias do Hall da Fama. */
+    display: grid;
+    grid-template-columns: 1fr; /* Uma coluna por padrão */
+    gap: 30px;
+    margin-top: 20px;
+}
+
+/* Título de cada seção do Hall da Fama */
+.hall-section h3 { /* Estiliza os títulos de cada categoria (ex: "Top Rating"). */
+    margin-top: 0;
+    margin-bottom: 15px;
+    border-bottom: 2px solid var(--primary-red);
+    padding-bottom: 5px;
+}
+
+/* A lista de jogadores dentro de uma seção do Hall da Fama */
+.hall-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Cada item na lista do Hall da Fama */
+.hall-list-item { /* Estiliza uma única linha (um jogador) no Hall da Fama. */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    background-color: var(--input-bg);
+    border-radius: 5px;
+}
+
+/* Informações do jogador no Hall da Fama (rank e nome) */
+.hall-list-item .player-info { /* Agrupa o rank e o nome do jogador no Hall da Fama. */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Rank do jogador no Hall da Fama */
+.hall-list-item .rank { /* Estiliza o número do rank (#1, #2, etc.). */
+    font-weight: bold;
+    min-width: 25px;
+    text-align: center;
+}
+
+/* Valor (pontuação, winrate, etc.) no Hall da Fama */
+.hall-list-item .value { /* Estiliza o valor associado ao recorde (ex: "+50", "85%"). */
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+/* Destaque para o Top 3 no Hall da Fama */
+.hall-list-item:nth-child(1) {
+    border-left: 5px solid #FFD700; /* Ouro */
+    background-color: #3a321a; /* Fundo dourado escuro sutil */
+}
+
+.hall-list-item:nth-child(1) .rank {
+    color: #FFD700;
+    font-size: 1.1em;
+}
+
+.hall-list-item:nth-child(2) {
+    border-left: 5px solid #C0C0C0; /* Prata */
+}
+
+.hall-list-item:nth-child(2) .rank {
+    color: #C0C0C0;
+}
+
+.hall-list-item:nth-child(3) {
+    border-left: 5px solid #CD7F32; /* Bronze */
+}
+
+/* Seção do Gráfico no modal de perfil */
+.profile-chart-section { /* A seção que contém o gráfico de desempenho do jogador. */
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--input-border);
+}
